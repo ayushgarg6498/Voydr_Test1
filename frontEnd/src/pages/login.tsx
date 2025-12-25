@@ -30,16 +30,19 @@ export function Login() {
       localStorage.setItem("user", JSON.stringify(user));
       console.log("React saved user:", user);
 
-      // ⭐ SAVE INSIDE CHROME EXTENSION
-      if (window.chrome?.runtime?.sendMessage) {
-  chrome.runtime.sendMessage(
-    "gkikdgoeembohkepljdlphmmkhnghfma",   // YOUR EXTENSION ID
-    { type: "SAVE_USER", user: res.data.user },
-    (res) => console.log("🔥 EXTENSION RESPONSE:", res)
-  );
-} else {
-  console.log("⛔ Cannot send message to extension");
-}
+      // Trigger update for header
+      window.dispatchEvent(new Event("userLoggedIn"));
+
+      // ⭐ SAVE INSIDE CHROME EXTENSION (using bridge)
+      try {
+        window.postMessage({
+          type: "SAVE_USER_TO_EXTENSION",
+          user: res.data.user
+        }, "*");
+        console.log("📤 Sent user to extension via postMessage");
+      } catch (extensionErr) {
+        console.warn("⚠️ Could not send to extension:", extensionErr);
+      }
 
 
       alert("Login successful!");
@@ -55,7 +58,10 @@ export function Login() {
     <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
 
-        <h2 className="text-center text-3xl font-bold">Sign in to your account</h2>
+        <div className="text-center">
+          <h2 className="text-3xl font-bold">Log In to your account</h2>
+          <p className="text-gray-600 text-sm mt-2">you already exist in our database</p>
+        </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
 
@@ -87,7 +93,7 @@ export function Login() {
             type="submit"
             style={{ width: "100%", background: "#4F46E5", color: "white" }}
           >
-            Sign In
+            Login
           </Button>
 
         </form>

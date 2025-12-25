@@ -15,12 +15,16 @@ export default function Chatbot() {
     setMessages((prev) => [...prev, newMsg]);
 
     const userId = user?._id;
+    const messageText = input;
+
+    // Clear input immediately (don't wait for API response)
+    setInput("");
 
     try {
       const res = await axios.post("http://127.0.0.1:5000/chatbot", {
  
         userId,
-        message: input,
+        message: messageText,
       });
 
       const botReply = res.data.reply || "Sorry, I couldn't understand.";
@@ -32,8 +36,6 @@ export default function Chatbot() {
         { sender: "bot", text: "Error connecting to AI." },
       ]);
     }
-
-    setInput("");
   };
 
   return (
@@ -77,6 +79,11 @@ export default function Chatbot() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === "Enter") {
+                  sendMessage();
+                }
+              }}
               className="flex-1 border rounded-lg p-2 text-sm"
               placeholder="Ask something..."
             />
